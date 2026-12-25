@@ -711,6 +711,7 @@ private:
     void ApplyScrollDelta_(float oldScrollY);
     float VisibleHeight() const;
     D2D1_RECT_F ThumbRect() const;
+    void DrawScrollbar(Renderer& r);
 };
 
 // ---- RadioButton ----

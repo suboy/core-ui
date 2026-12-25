@@ -1,10 +1,14 @@
 #include "image_view_gdi.h"
 #include "theme.h"
 #include <windowsx.h>
+#include <algorithm>
+// SDK 10.0.19041 的 GdiplusTypes.h 直接调用未限定的 min/max；NOMINMAX 下
+// 需要先把 std::min/std::max 引进全局作用域（新 SDK 已自带 std:: 前缀）。
+using std::min;
+using std::max;
 #include <gdiplus.h>
 #include <thread>
 #include <atomic>
-#include <algorithm>
 #include <cstring>
 #include <cmath>
 

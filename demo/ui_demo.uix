@@ -179,9 +179,11 @@ export default {
      no `.dark`-prefixed duplicate rules are needed. */
   .shell    { gap: 0; background: var(--bg); }
   .body     { flex-direction: row; gap: 0; flex: 1; }
+  .sidebar-scroll { width: 220; flex: none; }
+  .content-scroll { flex: 1; }
 
   /* sidebar */
-  .sidebar  { width: 220; padding: 4px; gap: 1px; background: var(--sidebar-bg); }
+  .sidebar  { flex: 1; padding: 4px; gap: 1px; background: var(--sidebar-bg); }
   .nav      { flex-direction: row; align-items: center; gap: 10px;
               padding: 0 12px; height: 36px; border-radius: 4px;
               cursor: pointer; }
@@ -290,6 +292,7 @@ export default {
   <div class="body">
 
     <!-- ============ Sidebar ============ -->
+    <ScrollView class="sidebar-scroll">
     <div class="sidebar">
 
       <div class="nav" :class="page=='home' ? 'on' : ''" @click="nav('home')">
@@ -415,8 +418,10 @@ export default {
         <label class="nav-text">{{ $t('nav_settings') }}</label>
       </div>
     </div>
+    </ScrollView>
 
     <!-- ============ Content ============ -->
+    <ScrollView class="content-scroll">
     <div class="content">
 
       <!-- ===== 首页 ===== -->
@@ -839,6 +844,7 @@ export default {
       </div>
 
     </div>
+    </ScrollView>
   </div>
 </div>
 </template>

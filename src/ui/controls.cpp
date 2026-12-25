@@ -2564,27 +2564,30 @@ void ScrollViewWidget::ApplyScrollDelta_(float oldScrollY) {
     ShiftSubtreeRects(content_.get(), 0.0f, dy);
 }
 
+void ScrollViewWidget::DrawScrollbar(Renderer& r) {
+    if (!NeedsScrollbar()) return;
+    auto thumb = ThumbRect();
+    bool dark = theme::IsDark();
+    D2D1_COLOR_F thumbColor;
+    if (draggingThumb_)  thumbColor = theme::kAccent();
+    else if (hoveringBar_) thumbColor = dark ? theme::Rgba(0xFF,0xFF,0xFF,0.55f) : theme::Rgba(0x00,0x00,0x00,0.45f);
+    else                   thumbColor = dark ? theme::Rgba(0xFF,0xFF,0xFF,0.38f) : theme::Rgba(0x00,0x00,0x00,0.28f);
+    float radius = ThumbWidth() / 2;
+    r.FillRoundedRect(thumb, radius, radius, thumbColor);
+}
+
 void ScrollViewWidget::OnDraw(Renderer& r) {
     Widget::OnDraw(r);
     // Content is drawn in DrawTree with clipping — not here.
-
-    // Scrollbar (overlay, no track background)
-    if (NeedsScrollbar()) {
-        auto thumb = ThumbRect();
-        bool dark = theme::IsDark();
-        D2D1_COLOR_F thumbColor;
-        if (draggingThumb_)  thumbColor = theme::kAccent();
-        else if (hoveringBar_) thumbColor = dark ? theme::Rgba(0xFF,0xFF,0xFF,0.55f) : theme::Rgba(0x00,0x00,0x00,0.45f);
-        else                   thumbColor = dark ? theme::Rgba(0xFF,0xFF,0xFF,0.38f) : theme::Rgba(0x00,0x00,0x00,0.28f);
-        float radius = ThumbWidth() / 2;
-        r.FillRoundedRect(thumb, radius, radius, thumbColor);
-    }
+    DrawScrollbar(r);
 }
 
 void ScrollViewWidget::DrawTree(Renderer& r) {
     if (!visible) return;
-    // Draw background + scrollbar
-    OnDraw(r);
+    // Background only; the scrollbar is an overlay and must paint AFTER the
+    // content — otherwise any opaque content background (the common
+    // `.content { background: var(--bg) }` pattern) covers the thumb.
+    Widget::OnDraw(r);
     paintedOnce_ = true;   // L45: mount-phase transition gate
     /* Draw content inside clip region — only once.
      *
@@ -2599,6 +2602,7 @@ void ScrollViewWidget::DrawTree(Renderer& r) {
     if (content_) content_->DrawTree(r);
     r.PopCull();
     r.PopClip();
+    DrawScrollbar(r);
     // Skip Widget::DrawTree's default children iteration (content is already drawn)
 }
 
